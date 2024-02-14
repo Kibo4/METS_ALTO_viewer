@@ -1,0 +1,51 @@
+/* static/style.css */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+#header {
+    padding: 10px;
+    background-color: #f0f0f0;
+}
+
+#pathForm {
+    display: flex;
+    align-items: center;
+}
+
+#pathInput {
+    flex: 1;
+    margin-right: 10px;
+}
+
+#loadButton {
+    cursor: pointer;
+}
+
+#explorer, #content {
+    float: left;
+    height: 90vh;
+    overflow-y: auto;
+}
+
+#explorer {
+    width: 20%;
+    background: #f0f0f0;
+
+}
+
+#content {
+    width: 70%;
+}
+
+/* Ajoutez le style pour le loader */
+#loader {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}

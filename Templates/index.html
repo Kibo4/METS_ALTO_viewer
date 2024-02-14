@@ -1,0 +1,36 @@
+<!-- templates/index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METS/ALTO Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" />
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="{{ url_for('static', filename='jstree.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</head>
+<body>
+    <div id="header">
+        <form id="pathForm">
+            <label for="pathInput">Chemin du répertoire :</label>
+            <input type="text" id="pathInput" name="pathInput">
+            <button type="button" id="loadButton">Charger</button>
+        </form>
+    </div>
+
+    <!-- Ajoutez une zone de chargement -->
+    <div id="loader">Chargement...</div>
+
+    <!-- Utilisez une div spécifique pour jsTree -->
+    <div id="explorer"></div>
+
+    <div id="content"></div>
+
+
+
+</body>
+</html>
