@@ -64,8 +64,19 @@ $(document).ready(function () {
         $('#explorer').on('select_node.jstree', function (e, data) {
             var selectedNode = data.node;
             // Ajoutez ici la logique pour charger et afficher le contenu du fichier
-            $('#content').text('Contenu de ' + selectedNode.text);
+            $('#contentText').text('Contenu de ' + selectedNode.text);
         });
+
+          $('#explorer').on('changed.jstree', function (e, data) {
+          var selectedNode = data.node;
+// Modifiez la ligne suivante dans la fonction loadViewer
+          var path = selectedNode.parents.reverse().map(function (parentId) {
+              var parentNode = $('#explorer').jstree('get_node', parentId);
+              return parentNode.text;
+          }).join('/');
+          var fileName = selectedNode.text;
+          loadViewer(path, fileName);
+      });
     }
 
     // Cache le loader au démarrage
@@ -81,4 +92,30 @@ $(document).ready(function () {
             loadExplorer();
         }
     });
+
+    function loadViewer(path, fileName) {
+        console.log('loadViewer called with path:', path, 'and fileName:', fileName);
+        showLoader();
+        var userPath = $('#pathInput').val(); // Récupérez le chemin saisi par l'utilisateur
+
+        // Reconstruisez le chemin complet en fonction de la hiérarchie des fichiers
+        var imageUrl = userPath + '/' + path + '/' + fileName;
+        $.ajax({
+            url: '/get_image',  // Endpoint côté serveur pour récupérer l'image
+            method: 'POST',
+             responseType: 'image', // Indiquez le type de réponse attendu
+           data: { path: userPath+path, fileName:  fileName },
+            success: function (data) {
+                hideLoader();
+                initializeOpenSeadragon(data);
+            },
+            error: function () {
+                console.error('Erreur lors du chargement de l\'image : ' + imageUrl);
+                hideLoader();
+            }
+        });
+    }
+
+
+
 });

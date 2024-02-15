@@ -49,3 +49,55 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
 }
+#navigator-preview {
+    border: 2px solid #0078d4;
+    border-radius: 4px;
+}
+
+/* Conteneur du viewer */
+#openseadragon-viewer {
+    width: 100%;
+    height: 500px; /* Ajustez la hauteur selon vos besoins */
+    border: 1px solid #ddd; /* Bordure grise pour plus de détails visuels */
+    position: relative; /* Position relative pour les éléments enfants positionnés absolument */
+}
+
+/* Barre de progression du zoom */
+#openseadragon-viewer .openseadragon-container .openseadragon-overlay {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 5px;
+    border-radius: 5px;
+}
+
+/* Boutons de zoom */
+#openseadragon-viewer .openseadragon-container .openseadragon-overlay .openseadragon-buttons {
+    display: flex;
+    justify-content: center;
+}
+
+#openseadragon-viewer .openseadragon-container .openseadragon-overlay .openseadragon-buttons button {
+    background-color: #007BFF;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    margin: 0 5px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+#openseadragon-viewer .openseadragon-container .openseadragon-overlay .openseadragon-buttons button:hover {
+    background-color: #0056b3;
+}
+
+/* Ajustements pour le curseur de zoom */
+#openseadragon-viewer .openseadragon-container .openseadragon-canvas {
+    cursor: zoom-in;
+}
+
+#openseadragon-viewer .openseadragon-container.zooming .openseadragon-canvas {
+    cursor: zoom-out;
+}

@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" />
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="{{ url_for('static', filename='jstree.js') }}"></script>
+    <script src="{{ url_for('static', filename='openseadragon.js') }}"></script>
+    <script src="{{ url_for('static', filename='viewer.js') }}"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </head>
@@ -28,8 +30,17 @@
     <!-- Utilisez une div spécifique pour jsTree -->
     <div id="explorer"></div>
 
-    <div id="content"></div>
-
+ <div id="content">
+        <p id="contentText"></p>
+        <!-- Ajoutez une div pour OpenSeadragon -->
+        <div id="openseadragon-viewer"></div>
+        <!-- Ajoutez une div pour l'image complète en miniature -->
+        <div id="thumbnail-view">
+            <div id="thumbnail-canvas"></div>
+            <div id="thumbnail-frame"></div>
+        </div>
+     <img id="preview-image"/>
+    </div>
 
 
 </body>

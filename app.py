@@ -1,6 +1,9 @@
+import base64
+import io
+import mimetypes
 import os
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_file
 
 app = Flask(__name__)
 
@@ -27,6 +30,22 @@ def get_files_route():
     path = request.form['path']
     result = get_files(path)
     return jsonify(result)
+
+@app.route('/get_image', methods=['POST'])
+def get_image():
+    user_path = request.form.get('path')
+    file_name = request.form.get('fileName')
+    image_path = os.path.join(user_path, file_name)
+    mimetype, _ = mimetypes.guess_type(image_path)
+    with open(image_path, 'rb') as image_file:
+        image_data = image_file.read()
+    image_base64 = base64.b64encode(image_data).decode('utf-8')
+
+    return {'image': image_base64, 'mimetype': mimetype}
+
+
+    # return send_file(image_path, mimetype=mimetype)
+
 
 if __name__ == '__main__':
     app.run(debug=True)
