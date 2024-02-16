@@ -5,6 +5,8 @@ import os
 
 from flask import Flask, render_template, request, jsonify, send_file
 
+from utils import convert_tiff_to_jpeg
+
 app = Flask(__name__)
 
 @app.route('/')
@@ -36,9 +38,19 @@ def get_image():
     user_path = request.form.get('path')
     file_name = request.form.get('fileName')
     image_path = os.path.join(user_path, file_name)
-    mimetype, _ = mimetypes.guess_type(image_path)
-    with open(image_path, 'rb') as image_file:
-        image_data = image_file.read()
+
+    # Vérifiez si le format est TIFF
+    if image_path.lower().endswith('.tif') or image_path.lower().endswith('.tiff'):
+        # Convertissez le fichier TIFF en JPEG
+        image_data = convert_tiff_to_jpeg(image_path)
+        mimetype = 'image/jpeg'
+    else:
+        # Lisez les données binaires de l'image
+        with open(image_path, 'rb') as image_file:
+            image_data = image_file.read()
+        mimetype, _ = mimetypes.guess_type(image_path)
+
+    # Convertir les données d'image en base64
     image_base64 = base64.b64encode(image_data).decode('utf-8')
 
     return {'image': image_base64, 'mimetype': mimetype}

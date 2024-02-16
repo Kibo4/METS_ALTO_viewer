@@ -28,48 +28,16 @@ function initializeOpenSeadragon(imageData) {
         tileSources: {
             type: "image",
             url: imageUrl
-        }
-    });
-    // Ajoutez la miniature
-    var thumbnailCanvas = document.getElementById('thumbnail-canvas');
-    var thumbnailFrame = document.getElementById('thumbnail-frame');
-
-    osdViewer.addHandler('open', function () {
-        var viewerBounds = osdViewer.viewport.getBounds();
-        var viewerWidth = viewerBounds.width;
-        var viewerHeight = viewerBounds.height;
-
-        var thumbnailBounds = osdViewer.world.getItemAt(0).getBounds();
-        var thumbnailWidth = thumbnailBounds.width;
-        var thumbnailHeight = thumbnailBounds.height;
-
-        var scaleWidth = viewerWidth / thumbnailWidth;
-        var scaleHeight = viewerHeight / thumbnailHeight;
-
-        var thumbnailView = document.getElementById('thumbnail-view');
-        thumbnailView.style.width = viewerWidth + 'px';
-        thumbnailView.style.height = viewerHeight + 'px';
-
-        thumbnailFrame.style.width = (viewerWidth / scaleWidth) + 'px';
-        thumbnailFrame.style.height = (viewerHeight / scaleHeight) + 'px';
+        },
+            // id: 'navigator-viewer', // ID de la vue miniature
+            navigatorPosition: 'TOP_RIGHT', // Position de la vue miniature
+            navigatorSizeRatio: 0.2, // Ajustez la taille de la vue miniature par rapport à la visionneuse principale
+            showNavigator: true // Afficher la vue miniature
     });
 
-    osdViewer.addHandler('animation', function () {
-        var viewerBounds = osdViewer.viewport.getBounds();
-        var viewerWidth = viewerBounds.width;
-        var viewerHeight = viewerBounds.height;
-
-        var thumbnailBounds = osdViewer.world.getItemAt(0).getBounds();
-        var thumbnailWidth = thumbnailBounds.width;
-        var thumbnailHeight = thumbnailBounds.height;
-
-        var scaleWidth = viewerWidth / thumbnailWidth;
-        var scaleHeight = viewerHeight / thumbnailHeight;
-
-        var thumbnailFrame = document.getElementById('thumbnail-frame');
-        thumbnailFrame.style.left = (-osdViewer.viewport.getCenter().x / scaleWidth) + 'px';
-        thumbnailFrame.style.top = (-osdViewer.viewport.getCenter().y / scaleHeight) + 'px';
-    });
+    $('#metsLoader').click(function () {
+            loadOverlaysAndInfo(osdViewer);
+         });
 }
 function destroyViewer() {
     // Supprimez le viewer existant

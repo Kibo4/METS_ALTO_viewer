@@ -1,5 +1,6 @@
 // static/script.js
 
+
 $(document).ready(function () {
     function showLoader() {
         $('#loader').show();
@@ -114,7 +115,10 @@ $(document).ready(function () {
                 hideLoader();
             }
         });
+
+
     }
+
 
 
 
