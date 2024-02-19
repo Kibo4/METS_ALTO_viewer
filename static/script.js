@@ -108,7 +108,7 @@ $(document).ready(function () {
            data: { path: userPath+path, fileName:  fileName },
             success: function (data) {
                 hideLoader();
-                initializeOpenSeadragon(data);
+                initializeOpenSeadragon(data,userPath+"/"+path,fileName);
             },
             error: function () {
                 console.error('Erreur lors du chargement de l\'image : ' + imageUrl);

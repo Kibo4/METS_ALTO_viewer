@@ -127,8 +127,15 @@ body {
     overflow-y: auto;
 }
 
-#overlayInfo {
+#overlayInfoContainer {
+    position: relative;
     padding: 10px;
+    height: 10%;
+}
+#overlayInfo {
+    position: relative;
+    padding: 10px;
+    height: 90%;
 }
 
 /* Ajoutez d'autres styles selon vos besoins */

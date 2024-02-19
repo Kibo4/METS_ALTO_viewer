@@ -1,6 +1,6 @@
 // static/viewer.js
 
-function initializeOpenSeadragon(imageData) {
+function initializeOpenSeadragon(imageData,path, fileName) {
     destroyViewer(); // Utilisez la fonction pour détruire le viewer existant
     console.log("imagedata,",imageData)
 
@@ -34,14 +34,15 @@ function initializeOpenSeadragon(imageData) {
             navigatorSizeRatio: 0.2, // Ajustez la taille de la vue miniature par rapport à la visionneuse principale
             showNavigator: true // Afficher la vue miniature
     });
-
+    $('#metsLoader').unbind('click');
     $('#metsLoader').click(function () {
-            loadOverlaysAndInfo(osdViewer);
+            loadOverlaysAndInfo(osdViewer,path, fileName);
          });
 }
 function destroyViewer() {
     // Supprimez le viewer existant
     if (typeof  osdViewer !=="undefined") {
+        osdViewer.clearOverlays();
         osdViewer.destroy();
     }
 }

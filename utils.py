@@ -1,4 +1,6 @@
+import os
 from io import BytesIO
+from typing import List
 
 from PIL import Image
 def convert_tiff_to_jpeg(tiff_path):
@@ -8,3 +10,20 @@ def convert_tiff_to_jpeg(tiff_path):
         jpeg_data = BytesIO()
         img.convert('RGB').save(jpeg_data, format='JPEG')
         return jpeg_data.getvalue()
+
+
+def find_in_directory(directory: str, filename: str, keyword: str, extensions: List[str]):
+    """
+
+    :param directory: the path of the directory to find the mets
+    :param filename: the name of the original file
+    :param keyword: the keyword to seek in files
+    :param extensions: a list of possible extension, (xml for mets and alto)
+    :return:
+    """
+    for root, dirs, files in os.walk(directory):
+        for file in files:
+            if any(file.lower().endswith(ext) for ext in extensions):
+                if keyword.lower() in file.lower():
+                    return os.path.join(root, file)
+    return None

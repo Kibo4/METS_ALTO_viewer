@@ -2,10 +2,13 @@ import base64
 import io
 import mimetypes
 import os
+from email.mime import image
+from typing import List, Dict
 
 from flask import Flask, render_template, request, jsonify, send_file
 
-from utils import convert_tiff_to_jpeg
+from Classes.MetsElements.METS import METS
+from utils import convert_tiff_to_jpeg, find_in_directory
 
 app = Flask(__name__)
 
@@ -57,7 +60,63 @@ def get_image():
 
 
     # return send_file(image_path, mimetype=mimetype)
+def find_mets(path, filename):
+    print("looking in", path)
 
+    # Cherche dans le dossier path
+    mets_path = find_in_directory(path, filename, "mets", ["xml"])
+
+    # Si non trouvé, remonte d'un niveau dans la hiérarchie des fichiers
+    if not mets_path:
+        parent_path = os.path.dirname(path)
+        print("looking in",parent_path)
+        mets_path = find_in_directory(parent_path, filename, "mets", ["xml"])
+
+    return mets_path
+
+
+
+@app.route('/find_mets', methods=['POST'])
+def find_mets_route():
+    path = request.form.get('path')
+    filename = request.form.get('filename')
+    mets_path = find_mets(path, filename)
+
+    if mets_path:
+        return jsonify({'mets_path': mets_path})
+    else:
+        return jsonify({'error': 'METS file not found'})
+
+cache_mets_path_mets:Dict[str,METS] = {}
+@app.route('/parse_mets', methods=['POST'])
+def parse_mets_route():
+    mets_path = request.form.get('mets_path')
+
+    if mets_path in cache_mets_path_mets:
+        mets = cache_mets_path_mets[mets_path]
+    else:
+        mets = METS(mets_path)
+        mets.parse()
+        cache_mets_path_mets[mets_path] = mets
+        cache_mets_id_mets[mets.label] = mets
+
+    return jsonify({'mets_label': mets.label,
+                    'nb_alto': len(mets.filesALTO)})
+
+cache_mets_id_mets:Dict[str,METS] = {}
+@app.route('/METSALTO_get_info', methods=['POST'])
+def METSALTO_get_info():
+    label = request.form.get('label')
+    imageName = request.form.get('imageName')
+    print(cache_mets_id_mets)
+    mets = cache_mets_id_mets[label]
+
+    text_blocks_info, pageWidth, pageHeight = mets.getInfoALTOOfImage(imageName)
+
+
+    return jsonify({'text_blocks': text_blocks_info,
+                    "image_size": {'width': pageWidth, 'height': pageHeight}
+                    })
 
 if __name__ == '__main__':
     app.run(debug=True)
