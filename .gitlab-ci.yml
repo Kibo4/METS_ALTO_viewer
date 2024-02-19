@@ -1,0 +1,6 @@
+run_tests:
+  image: python:3.11.7
+  before_script:
+    - pip install pytest Flask pillow
+  script:
+    - pytest

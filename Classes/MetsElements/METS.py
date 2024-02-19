@@ -74,7 +74,7 @@ class METS:
         self.ALTOs = {}
         for fALTO in self.filesALTO:
             relativeURL = fALTO.URL
-            Url = os.path.dirname(self.pathData) + relativeURL
+            Url = os.path.dirname(self.pathData) +"/"+ relativeURL
             alto = ALTO(Url)
             alto.parse()
             self.ALTOs[alto.fileName] = alto
