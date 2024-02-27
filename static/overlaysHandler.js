@@ -71,18 +71,21 @@ function METSALTO_get_info_callback(data,osdViewer) {
     var imageSize = data.image_size;
 
 
-    console.log("HEIGHT")
-    console.log(imageSize.height)
-    console.log(textBlocks[39].text_lines[0].vpos)
+    // console.log("HEIGHT")
+    // console.log(imageSize.height)
+    // console.log(textBlocks[39].text_lines[0].vpos)
     ratio = imageSize.height /imageSize.width
     // Boucle sur les blocs de texte
+    points = []
+
     textBlocks.forEach(function (textBlock) {
         var tbX = textBlock.hpos / imageSize.width;
         var tbY = textBlock.vpos*ratio / imageSize.height;
         var tbWidth = textBlock.width / imageSize.width;
         var tbHeight = textBlock.height*ratio / imageSize.height;
-
-        displayOverlay(osdViewer, textBlock.content, 'overlay-TextBlock', tbX, tbY, tbWidth, tbHeight);
+        // points += ((tbX + tbWidth / 2).toFixed(2)) + "," + (tbY + tbHeight / 2).toFixed(2) + " ";
+        points.push([(tbX + tbWidth / 2), (tbY + tbHeight / 2)]);
+        displayOverlay(osdViewer, textBlock.content, textBlock.type, tbX, tbY, tbWidth, tbHeight,textBlock.order);
 
         // Boucle sur les lignes de texte à l'intérieur du bloc de texte
         // textBlock.text_lines.forEach(function (textLine) {
@@ -94,6 +97,37 @@ function METSALTO_get_info_callback(data,osdViewer) {
         //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
         // });
     });
+    // displayLine(osdViewer,points)
+
+
+}
+
+function displayLine(osdViewer, points)
+{
+    if (!Array.isArray(points) || points.length === 0) {
+        console.error("Invalid points array");
+        return;
+    }
+
+    // Formater chaque paire de coordonnées avec deux chiffres après la virgule
+    const formattedPoints = points.map(point => {
+        if (point.length !== 2 || isNaN(point[0]) || isNaN(point[1])) {
+            console.error("Invalid coordinates:", point);
+            return "";
+        }
+        return `${point[0].toFixed(2)},${point[1].toFixed(2)}`;
+    });
+
+    // Concaténer les coordonnées avec un espace entre chaque paire
+    const coordinatesString = formattedPoints.join(" ");
+    svgpath = osdViewer.svgOverlay()
+    d3.select(svgpath.node()).append("polyline")
+        .attr("points",coordinatesString)
+        .attr("stroke-width",0.001)
+        .attr("fill","none")
+        .attr("stroke","blue")
+
+
 }
 
 var countOverlay = 0;
@@ -106,8 +140,9 @@ var countOverlay = 0;
  * @param y :number
  * @param width :number
  * @param height :number
+ * @param order :number
  */
-function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y, width, height) {
+function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y, width, height,order) {
     var elt = document.createElement("div");
     elt.id = "runtime-overlay"+(countOverlay++);
     elt.classList.add("highlight");
@@ -116,7 +151,8 @@ function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y, width, h
 
     var overlayInfo = document.createElement("div");
     overlayInfo.className = "overlay-info-hidden";
-    overlayInfo.textContent = contentOverlayInfo; // Ajoutez le texte souhaité ici
+    fullinfo = "Type: " + classType + "Order"+order+ "<br>" + "Content: " + contentOverlayInfo;
+    overlayInfo.textContent = fullinfo;
     elt.appendChild(overlayInfo);
 
     osdViewer.addHandler('add-overlay', () => {

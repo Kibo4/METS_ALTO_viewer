@@ -19,7 +19,7 @@ $(document).ready(function () {
         $.ajax({
             url: '/get_files',
             method: 'POST',
-            data: { path: path },
+            data: {path: path},
             success: function (data) {
                 renderExplorer(data);
                 hideLoader();
@@ -38,7 +38,11 @@ $(document).ready(function () {
             var jsTreeItem = {
                 id: file.id, // L'id peut être utile pour d'autres fonctionnalités de jsTree
                 text: file.name,
-                children: []
+                children: [],
+                //disabled if file is a xml file
+                state: {
+                    disabled: file.name.split('.').pop() === 'xml' || file.children
+                }
             };
 
             if (file.children) {
@@ -57,7 +61,12 @@ $(document).ready(function () {
                 'data': jsTreeData,
                 'themes': {
                     'icons': false // Désactive les icônes par défaut de jsTree
-                }
+                },
+
+            },
+            'plugins': ['sort', 'types'],
+            'sort': function (a, b) {
+                return this.get_text(a) > this.get_text(b) ? 1 : -1;
             }
         });
 
@@ -68,16 +77,16 @@ $(document).ready(function () {
             $('#contentText').text('Contenu de ' + selectedNode.text);
         });
 
-          $('#explorer').on('changed.jstree', function (e, data) {
-          var selectedNode = data.node;
+        $('#explorer').on('changed.jstree', function (e, data) {
+            var selectedNode = data.node;
 // Modifiez la ligne suivante dans la fonction loadViewer
-          var path = selectedNode.parents.reverse().map(function (parentId) {
-              var parentNode = $('#explorer').jstree('get_node', parentId);
-              return parentNode.text;
-          }).join('/');
-          var fileName = selectedNode.text;
-          loadViewer(path, fileName);
-      });
+            var path = selectedNode.parents.reverse().map(function (parentId) {
+                var parentNode = $('#explorer').jstree('get_node', parentId);
+                return parentNode.text;
+            }).join('/');
+            var fileName = selectedNode.text;
+            loadViewer(path, fileName);
+        });
     }
 
     // Cache le loader au démarrage
@@ -104,11 +113,11 @@ $(document).ready(function () {
         $.ajax({
             url: '/get_image',  // Endpoint côté serveur pour récupérer l'image
             method: 'POST',
-             responseType: 'image', // Indiquez le type de réponse attendu
-           data: { path: userPath+path, fileName:  fileName },
+            responseType: 'image', // Indiquez le type de réponse attendu
+            data: {path: userPath + path, fileName: fileName},
             success: function (data) {
                 hideLoader();
-                initializeOpenSeadragon(data,userPath+"/"+path,fileName);
+                initializeOpenSeadragon(data, userPath + "/" + path, fileName);
             },
             error: function () {
                 console.error('Erreur lors du chargement de l\'image : ' + imageUrl);
@@ -118,8 +127,6 @@ $(document).ready(function () {
 
 
     }
-
-
 
 
 });

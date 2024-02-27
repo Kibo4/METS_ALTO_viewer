@@ -1,8 +1,6 @@
 import base64
-import io
 import mimetypes
 import os
-from email.mime import image
 from typing import List, Dict
 
 from flask import Flask, render_template, request, jsonify, send_file
@@ -10,7 +8,7 @@ from flask import Flask, render_template, request, jsonify, send_file
 from Classes.MetsElements.METS import METS
 from utils import convert_tiff_to_jpeg, find_in_directory
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='Templates')
 
 @app.route('/')
 def index():
@@ -19,6 +17,11 @@ def get_files(path):
     files = []
     try:
         for entry in os.listdir(path):
+            # allow only image files and directories
+            if (not entry.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif','.xml'))
+                    and not os.path.isdir(os.path.join(path, entry))):
+                continue
+
             full_path = os.path.join(path, entry)
             files.append({
                 'name': entry,
@@ -108,15 +111,15 @@ cache_mets_id_mets:Dict[str,METS] = {}
 def METSALTO_get_info():
     label = request.form.get('label')
     imageName = request.form.get('imageName')
-    print(cache_mets_id_mets)
     mets = cache_mets_id_mets[label]
-
-    text_blocks_info, pageWidth, pageHeight = mets.getInfoALTOOfImage(imageName)
+    print("imageName",imageName, mets.filesImages)
+    text_blocks_info, pageWidth, pageHeight = mets.getArticlesAndTileSectionOfImage(imageName)
 
 
     return jsonify({'text_blocks': text_blocks_info,
                     "image_size": {'width': pageWidth, 'height': pageHeight}
                     })
+
 
 if __name__ == '__main__':
     app.run(debug=True)
