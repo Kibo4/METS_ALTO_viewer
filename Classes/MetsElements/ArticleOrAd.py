@@ -6,7 +6,9 @@ from Classes.MetsElements.MetsFile import METSFile
 
 
 class ArticleConstructionError(Exception):
-    pass
+    def __init__(self, message):
+        self.message = message
+        super().__init__(self.message)
 
 
 class ArticleOrAd():
@@ -18,6 +20,9 @@ class ArticleOrAd():
         divs = articleXML.findall("mets:div",namespaces=ns)
 
         self.label = articleXML.get("LABEL")
+        self.titleBlocs:List[TextBlock] = []
+        self.imageid_blocks:Dict[str,List[TextBlock]] = {}
+        self.textBlocks:List[TextBlock] = []
         heading = None
         body = None
 
@@ -28,8 +33,6 @@ class ArticleOrAd():
             if div.attrib.get("TYPE").lower() == "BODY".lower():
                 body = div
 
-        self.titleBlocs:List[TextBlock] = []
-        self.imageid_blocks:Dict[str,List[TextBlock]] = {}
         if heading:
             titleareas = heading.find("mets:div[@TYPE='TITLE']",namespaces=ns).findall(".//mets:area",namespaces=ns)
             for titlearea in titleareas:
@@ -64,7 +67,6 @@ class ArticleOrAd():
             tables_flat += t
 
         paragraphs_tables = paragraphs + tables_flat
-        self.textBlocks:List[TextBlock] = []
         for paragraph in paragraphs_tables:
             order = paragraph.get("ORDER")
             type = paragraph.get("TYPE")

@@ -76,15 +76,13 @@ function METSALTO_get_info_callback(data,osdViewer) {
     // console.log(textBlocks[39].text_lines[0].vpos)
     ratio = imageSize.height /imageSize.width
     // Boucle sur les blocs de texte
-    points = []
 
     textBlocks.forEach(function (textBlock) {
         var tbX = textBlock.hpos / imageSize.width;
         var tbY = textBlock.vpos*ratio / imageSize.height;
         var tbWidth = textBlock.width / imageSize.width;
         var tbHeight = textBlock.height*ratio / imageSize.height;
-        // points += ((tbX + tbWidth / 2).toFixed(2)) + "," + (tbY + tbHeight / 2).toFixed(2) + " ";
-        points.push([(tbX + tbWidth / 2), (tbY + tbHeight / 2)]);
+        order = textBlock.order
         displayOverlay(osdViewer, textBlock.content, textBlock.type, tbX, tbY, tbWidth, tbHeight,textBlock.order);
 
         // Boucle sur les lignes de texte à l'intérieur du bloc de texte
@@ -97,12 +95,11 @@ function METSALTO_get_info_callback(data,osdViewer) {
         //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
         // });
     });
-    // displayLine(osdViewer,points)
 
 
 }
 
-function displayLine(osdViewer, points)
+function displayLine(svgpath, points)
 {
     if (!Array.isArray(points) || points.length === 0) {
         console.error("Invalid points array");
@@ -120,7 +117,6 @@ function displayLine(osdViewer, points)
 
     // Concaténer les coordonnées avec un espace entre chaque paire
     const coordinatesString = formattedPoints.join(" ");
-    svgpath = osdViewer.svgOverlay()
     d3.select(svgpath.node()).append("polyline")
         .attr("points",coordinatesString)
         .attr("stroke-width",0.001)
