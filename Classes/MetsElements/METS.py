@@ -1,10 +1,13 @@
 import os.path
-from typing import Set, List, Dict
+from typing import Set, List, Dict, Tuple
 
 import re
 import xml.etree.ElementTree as ET
 
-from Classes.AltoElements.ALTO import ALTO, Page, TextBlock
+from Classes.AltoElements.ALTO import ALTO, Page
+from Classes.AltoElements.GraphicalElement import GraphicalElement
+from Classes.AltoElements.TextBlocsLinesStrings import TextBlock
+
 from Classes.MetsElements.ArticleOrAd import ArticleOrAd
 from Classes.MetsElements.MetsFile import METSFile
 from Classes.MetsElements.TitleSection import TitleSection
@@ -134,10 +137,13 @@ class METS:
     def getArticlesAndTileSectionOfImage(self, imageName):
 
         articles = self.articles
-        textBlocs: List[TextBlock] = []
+        textBlocs: List[TextBlock | GraphicalElement] = []
         for article in articles:
-            if imageName in article.imageid_blocks:
-                textBlocs += article.imageid_blocks[imageName]
+            if imageName in article.imageALTOid_blocks:
+                textBlocs += article.imageALTOid_blocks[imageName]
+            if imageName in article.imageALTOid_headingblocks:
+                textBlocs += article.imageALTOid_headingblocks[imageName]
+
 
         if imageName in self.titleSection.imageid_blocks:
             textBlocs += self.titleSection.imageid_blocks[imageName]
@@ -146,32 +152,58 @@ class METS:
         text_blocks_info = []
         for text_block in textBlocs:
             text_lines_info = []
-            for text_line in text_block.text_lines:
-                text_lines_info.append({
-                    'id': text_line.id,
-                    'hpos': text_line.hpos,
-                    'vpos': text_line.vpos,
-                    'width': text_line.width,
-                    'height': text_line.height,
-                    'content': text_line.content
-                })
-
-            text_blocks_info.append({
-                'id': text_block.id,
-                'hpos': text_block.hpos,
-                'vpos': text_block.vpos,
-                'width': text_block.width,
-                'content': text_block.content,
-                'height': text_block.height,
-                'text_lines': text_lines_info,
-                'order': text_block.order,
-                'type': text_block.type
-            })
+            # if isinstance(text_block, TextBlock):
+            #     for text_line in text_block.text_lines:
+            #         text_lines_info.append({
+            #             'id': text_line.id,
+            #             'hpos': text_line.hpos,
+            #             'vpos': text_line.vpos,
+            #             'width': text_line.width,
+            #             'height': text_line.height,
+            #             'content': text_line.content
+            #         })
+            dico = text_block.__dict__
+            dico['text_lines'] = text_lines_info
+            text_blocks_info.append(dico)
+            # text_blocks_info.append({
+            #     'id': text_block.id,
+            #     'hpos': text_block.hpos,
+            #     'vpos': text_block.vpos,
+            #     'width': text_block.width,
+            #     'content': text_block.content,
+            #     'height': text_block.height,
+            #     'text_lines': text_lines_info,
+            #     'order': text_block.order,
+            #     'type': text_block.type
+            # })
 
         altoFILE = self._getALTOInfoOf(imageName)
         page: Page = altoFILE.pages[0]
 
         return text_blocks_info, page.width, page.height
+
+    def getHighLevelArticlesAndTitleSectionOfImage(self, imageName) -> Tuple[
+        List[List[TextBlock | GraphicalElement]],
+            List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]], int, int]:
+
+        articles = self.articles
+
+        articlesHEAD_BODY: List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]] = []
+        titleHEADINGlist: List[List[TextBlock | GraphicalElement]] = []
+
+        for article in articles:
+            bodyBlocs: List[TextBlock | GraphicalElement] = article.imageALTOid_blocks.get(imageName, [])
+            headingBlocs: List[TextBlock | GraphicalElement] = article.imageALTOid_headingblocks.get(imageName, [])
+            articlesHEAD_BODY.append((headingBlocs, bodyBlocs))
+
+        if imageName in self.titleSection.imageid_blocks:
+            titleHEADING: List[TextBlock | GraphicalElement] = self.titleSection.imageid_blocks[imageName]
+            titleHEADINGlist.append(titleHEADING)
+
+        altoFILE = self._getALTOInfoOf(imageName)
+        page: Page = altoFILE.pages[0]
+
+        return titleHEADINGlist, articlesHEAD_BODY, page.width, page.height
 
     def parseLogicalStructMap(self, logicalStructMap, filesALTO: List[METSFile]):
         ns = {'mets': 'http://www.loc.gov/METS/'}
@@ -190,10 +222,7 @@ class METS:
             article = ArticleOrAd(elem, self.ALTOs, elem.attrib.get('TYPE').lower())
             self.articles.append(article)
 
-
         self.titleSection = TitleSection(titleSection, self.ALTOs)
-
-
 
     # if len(self.articles) == 0:
     #     raise Exception("No articles found")

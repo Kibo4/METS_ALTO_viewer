@@ -22,8 +22,8 @@ def test_TITLESection():
     mets.parse()
 
     titleSection:TitleSection = mets.titleSection
-    assert titleSection.textblocs[0].id == "P1_TB00001"
-    assert titleSection.textblocs[-1].id == "P1_TB00008"
+    assert titleSection.textblocsOrGraphical[0].id == "P1_TB00001"
+    assert titleSection.textblocsOrGraphical[-1].id == "P1_TB00008"
 
 def test_parsingALTO():
     mets:METS = METS("tests/LeMatin/mets.xml")

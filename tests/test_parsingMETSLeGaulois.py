@@ -23,8 +23,8 @@ def test_TITLESection():
     mets.parse()
 
     titleSection:TitleSection = mets.titleSection
-    assert titleSection.textblocs[0].id == "P1_TB00001"
-    assert titleSection.textblocs[-1].id == "P1_TB00004"
+    assert titleSection.textblocsOrGraphical[0].id == "P1_TB00001"
+    assert titleSection.textblocsOrGraphical[-1].id == "P1_TB00004"
 
 def test_parsingALTO():
     mets:METS = METS("tests/LeGaulois/18800201_1-METS.xml")
@@ -59,5 +59,6 @@ def test_parsingMETS_ARTICLEs():
     assert art.label == "QUESTION* DIVORCE"
     assert art.titleBlocs[0].id == "P1_TB00005"
     assert art.textBlocks[0].id == "P1_TB00006"
-    assert art.imageid_blocks["18800201_1.tif"][0].id == "P1_TB00005"
+    assert art.imageALTOid_headingblocks["18800201_1.tif"][0].id == "P1_TB00005"
+    assert art.imageALTOid_blocks["18800201_1.tif"][0].id == "P1_TB00006"
 

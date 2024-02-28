@@ -103,7 +103,7 @@ body {
 }
 
 .openseadragon-canvas .highlight {
-    opacity: 0.5;
+    opacity: 0.9;
     background-color: red;
     border: 2px solid black;
 }
@@ -113,10 +113,7 @@ body {
     border: 2px dashed black;
 }
 
-.openseadragon-canvas .text {
-    opacity: 0.3;
-    background-color: purple;
-}
+
 
 .openseadragon-canvas .paragraph {
     opacity: 0.2;
@@ -130,22 +127,33 @@ body {
 .openseadragon-canvas .title-tb {
     opacity: 0.2;
     background-color: mediumvioletred;
+    border: 3px solid green;
+}
+
+.openseadragon-canvas .title-article {
+    opacity: 0.3;
+    background-color: blue;
+    border: 3px solid green;
+}
+.openseadragon-canvas .overline {
+    opacity: 0.5;
+    background-color: blueviolet;
+}
+.openseadragon-canvas .illustration {
+    opacity: 0.2;
+    background-color: chocolate;
+}
+
+.openseadragon-canvas .headline {
+    opacity: 0.6;
+    background-color: darkred;
+    border: 3px solid green;
+
 }
 
 .openseadragon-canvas .caption {
     opacity: 0.3;
     background-color: darkgreen;
-}
-
-.openseadragon-canvas .image {
-    opacity: 0.5;
-    background-color: green;
-    border: 2px solid black;
-}
-.openseadragon-canvas .title {
-    opacity: 0.5;
-    background-color: red;
-    border: 2px solid black;
 }
 
 .openseadragon-canvas .table {
