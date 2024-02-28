@@ -61,8 +61,12 @@ class ArticleOrAd():
                         nameFile = altos.get(fileId).fileNameFile
                         textblocTitle:TextBlock = alto.id_elements[textblocID]
                         textblocTitle.type = type
+                        # if the attribute order is present, set it
+                        order = element.get("ORDER")
+                        if order:
+                            textblocTitle.setOrder(order)
                         self.titleBlocs.append(textblocTitle)
-                        if nameFile not in self.imageALTOid_blocks:
+                        if nameFile not in self.imageALTOid_headingblocks:
                             self.imageALTOid_headingblocks[nameFile] = [textblocTitle]
                         else:
                             self.imageALTOid_headingblocks[nameFile].append(textblocTitle)
@@ -82,6 +86,8 @@ class ArticleOrAd():
         tables_flat = []
         for table in tables:
             t = table.findall("mets:div", namespaces=ns)
+            for t2 in t:
+                t2.set("ORDER",  table.get("ORDER"))
             tables_flat += t
 
         paragraphs_tables = [("paragraph",paragraphs) , ("table",tables_flat)]
@@ -122,3 +128,10 @@ class ArticleOrAd():
                 else:
                     self.imageALTOid_blocks[nameFile].append(tb)
 
+    def to_dict(self):
+        return {
+            "type": self.type,
+            "label": self.label,
+            "titleBlocs": [tb.to_dict() for tb in self.titleBlocs],
+            "textBlocks": [tb.to_dict() for tb in self.textBlocks],
+        }

@@ -1,22 +1,22 @@
-function loadOverlaysAndInfo(osdViewer,path, fileName) {
+function loadOverlaysAndInfo(osdViewer, path, fileName) {
     // var overlayElement = $('<div>').attr('id', 'runtime-overlay').addClass('highlight');
     osdViewer.clearOverlays()
-    findMetsPath(path,fileName,osdViewer);
+    findMetsPath(path, fileName, osdViewer);
     // displayOverlay(osdViewer, "INFO1", "article", 0.3, 0.7, 0.3, 0.25)
     // displayOverlay(osdViewer, "INFO2", "article", 0.1, 0.1, 0.15, 0.5)
 }
 
 
-function findMetsPath(path, fileName,osdViewer) {
+function findMetsPath(path, fileName, osdViewer) {
     $.ajax({
         url: '/find_mets',
         method: 'POST',
-        data: { path: path, filename: fileName },
+        data: {path: path, filename: fileName},
         success: function (response) {
             if (response.mets_path) {
                 // Utilisez response.mets_path pour charger le fichier METS
                 console.log('Chemin du fichier METS:', response.mets_path);
-                parseMets(response.mets_path,fileName,osdViewer)
+                parseMets(response.mets_path, fileName, osdViewer)
             } else {
                 console.error('Erreur: METS file not found');
             }
@@ -27,21 +27,20 @@ function findMetsPath(path, fileName,osdViewer) {
     });
 }
 
-function parseMets(metsPath,fileName,osdViewer) {
+function parseMets(metsPath, fileName, osdViewer) {
     $.ajax({
         url: '/parse_mets',
         method: 'POST',
-        data: { mets_path: metsPath },
+        data: {mets_path: metsPath},
         success: function (response) {
             if (response.mets_label) {
                 // Utilisez response.mets_info pour accéder aux informations du METS
                 $('#mets_general_info').html(`Label: ${response.mets_label}, Nombre de fichiers ALTO: ${response.nb_alto}`);
                 $('#overlayInfo').html("Chargement...")
-                if (response.nb_alto === 0)
-                {
+                if (response.nb_alto === 0) {
                     console.error("NO ALTO FILE FOUND")
                 }
-                ask_for_ALTO_info(response.mets_label,fileName,osdViewer)
+                ask_for_info(response.mets_label, fileName, osdViewer)
             } else {
                 console.error('Erreur : Impossible de récupérer les informations du METS');
             }
@@ -52,13 +51,13 @@ function parseMets(metsPath,fileName,osdViewer) {
     });
 }
 
-function  ask_for_ALTO_info(mets_label,fileName,osdViewer){
-     $.ajax({
+function ask_for_info(mets_label, fileName, osdViewer) {
+    $.ajax({
         url: '/METSALTO_get_info',
         method: 'POST',
-        data: { label: mets_label, imageName: fileName },
-        success: function(data) {
-            METSALTO_get_info_callback(data,osdViewer)
+        data: {label: mets_label, imageName: fileName},
+        success: function (data) {
+            METSALTO_get_info_callback(data, osdViewer)
         },
         error: function () {
             console.error('Erreur lors de la requête METSALTO_get_info');
@@ -66,41 +65,189 @@ function  ask_for_ALTO_info(mets_label,fileName,osdViewer){
     });
 }
 
-function METSALTO_get_info_callback(data,osdViewer) {
-    var textBlocks = data.text_blocks;
+function METSALTO_get_info_callback(data, osdViewer) {
+    /* Data received :
+        titleHEADINGlist:  List[List[TextBlock | GraphicalElement]]
+    articlesHEAD_BODY:List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]]
+               "image_size": {'width': pageWidth, 'height': pageHeight}
+     */
+
+    svgPath = osdViewer.svgOverlay()
+    disOrHid = function () {
+        if ($('#displayOrder').prop('checked')) {
+            $("svg").css("visibility", "visible")
+        }
+        else {
+            $("svg").css("visibility", "hidden")
+        }
+    }
+    disOrHid()
+    //make <svg> path hidden when checkbox displayOrder in unchecked, visible otherwise
+    $('#displayOrder').change(disOrHid);
+
+    titleSectionlist = data.titleSectionlist
+    articlesHEAD_BODY = data.articlesHEAD_BODY
+
+
     var imageSize = data.image_size;
+    ratio = imageSize.height / imageSize.width
 
+    listpointsTITLESECTION = [] // list of list of points
 
-    // console.log("HEIGHT")
-    // console.log(imageSize.height)
-    // console.log(textBlocks[39].text_lines[0].vpos)
-    ratio = imageSize.height /imageSize.width
-    // Boucle sur les blocs de texte
+    headingCount = 0
+    titleSectionlist.forEach(function (textBlocks) {
+            listPoints = [] // list of points
+            orders = []
+            idToDisplay = headingCount++
+            textBlocks.forEach(function (textBlock) {
+                var tbX = textBlock.hpos / imageSize.width;
+                var tbY = textBlock.vpos * ratio / imageSize.height;
+                var tbWidth = textBlock.width / imageSize.width;
+                var tbHeight = textBlock.height * ratio / imageSize.height;
+                order = textBlock.order
+                displayOverlay(osdViewer, textBlock.content,
+                    textBlock.type, tbX, tbY, tbWidth, tbHeight,
+                    textBlock.order, idToDisplay, "TITLE_SECTION");
 
-    textBlocks.forEach(function (textBlock) {
-        var tbX = textBlock.hpos / imageSize.width;
-        var tbY = textBlock.vpos*ratio / imageSize.height;
-        var tbWidth = textBlock.width / imageSize.width;
-        var tbHeight = textBlock.height*ratio / imageSize.height;
-        order = textBlock.order
-        displayOverlay(osdViewer, textBlock.content, textBlock.type, tbX, tbY, tbWidth, tbHeight,textBlock.order);
+                pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
+                console.log("pointMiddle", pointMiddle, "order", order, "textBlock", textBlock)
+                if (order){
+                    listPoints.push(pointMiddle)
+                    orders.push(order)
+                }
 
-        // Boucle sur les lignes de texte à l'intérieur du bloc de texte
-        // textBlock.text_lines.forEach(function (textLine) {
-        //     var tlX = textLine.hpos / imageSize.width;
-        //     var tlY = textLine.vpos / imageSize.height;
-        //     var tlWidth = textLine.width / imageSize.width;
-        //     var tlHeight = textLine.height / imageSize.height;
-        //
-        //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
-        // });
+                // Boucle sur les lignes de texte à l'intérieur du bloc de texte
+                // textBlock.text_lines.forEach(function (textLine) {
+                //     var tlX = textLine.hpos / imageSize.width;
+                //     var tlY = textLine.vpos / imageSize.height;
+                //     var tlWidth = textLine.width / imageSize.width;
+                //     var tlHeight = textLine.height / imageSize.height;
+                //
+                //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
+                // });
+            });
+            // move the order of coordinates to the right order (in orders)
+            listPointsInRightOrder = []
+            //example orders = [1,3,2]
+            //iterate from 1 to len(orders)+1
+        console.log("SECTIONLIST bad order", orders, "pointsBadOrder", listPoints)
+
+            for (i = 1; i < orders.length + 1; i++) {
+                index = orders.indexOf(i+"")
+                listPointsInRightOrder.push(listPoints[index])
+            }
+        if (listPointsInRightOrder.length > 0)
+            listpointsTITLESECTION.push(listPointsInRightOrder)
+        console.log("SECTIONLIST bad order", orders, "pointsBadOrder", listPointsInRightOrder)
     });
 
+    listPointsArticles = [] // list of list of points
+    //for each article; considering HEAD and BODY
+    articleCount = 0
+    articlesHEAD_BODY.forEach(function (article) {
+        head = article[0]
+        body = article[1]
+
+        idToDisplay = articleCount
+        ordersHEAD = []
+        pointsBadOrder = []
+        head.forEach(function (textBlock) {
+            var tbX = textBlock.hpos / imageSize.width;
+            var tbY = textBlock.vpos * ratio / imageSize.height;
+            var tbWidth = textBlock.width / imageSize.width;
+            var tbHeight = textBlock.height * ratio / imageSize.height;
+            order = textBlock.order
+            displayOverlay(osdViewer, textBlock.content,
+                textBlock.type, tbX, tbY, tbWidth, tbHeight,
+                textBlock.order, idToDisplay, "ARTICLE (HEAD)");
+
+            pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
+            console.log("pointMiddle", pointMiddle, "order", order, "textBlock", textBlock)
+            if (order){
+                pointsBadOrder.push(pointMiddle)
+                ordersHEAD.push(order)
+            }
+        });
+        // move the order of coordinates to the right order (in orders)
+        listPointsInRightOrder = []
+        //example orders = [1,3,2]
+        //iterate from 1 to len(orders)+1
+        // console.log("bad order", ordersBODY, "pointsBadOrder", pointsBadOrder)
+        for (i = 1; i < ordersHEAD.length + 1; i++) {
+            index = ordersHEAD.indexOf(i+"")
+            listPointsInRightOrder.push(pointsBadOrder[index])
+        }
+        if (listPointsInRightOrder.length > 0)
+           listPointsArticles.push(listPointsInRightOrder)
+
+        // BODY
+        idToDisplay = articleCount
+        ordersBODY = []
+        pointsBadOrder = []
+        body.forEach(function (textBlock) {
+            var tbX = textBlock.hpos / imageSize.width;
+            var tbY = textBlock.vpos * ratio / imageSize.height;
+            var tbWidth = textBlock.width / imageSize.width;
+            var tbHeight = textBlock.height * ratio / imageSize.height;
+            order = textBlock.order
+            displayOverlay(osdViewer, textBlock.content,
+                textBlock.type, tbX, tbY, tbWidth, tbHeight,
+                textBlock.order, idToDisplay, "ARTICLE (BODY)");
+
+            pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
+            if (order){
+                pointsBadOrder.push(pointMiddle)
+                ordersBODY.push(order)
+            }
+
+        });
+
+
+        // move the order of coordinates to the right order (in orders)
+        listPointsInRightOrder = []
+        //example orders = [1,3,2]
+        //iterate from 1 to len(orders)+1
+        for (i = 1; i < ordersBODY.length + 1; i++) {
+            index = ordersBODY.indexOf(i+"")
+            if (index !== -1)
+                listPointsInRightOrder.push(pointsBadOrder[index])
+            else
+            {
+                console.warn("index not found for order ", i,"pointsBadOrder", pointsBadOrder, "ordersBODY", ordersBODY)
+            }
+        }
+        if (listPointsInRightOrder.length > 0)
+        listPointsArticles.push(listPointsInRightOrder)
+
+
+
+        articleCount++
+
+    });
+
+    // display the lines with random color
+    listpointsTITLESECTION.forEach(function (points) {
+        displayLine(svgPath, points, getRandomColor())
+    });
+    listPointsArticles.forEach(function (points) {
+
+        displayLine(svgPath, points, getRandomColor())
+    });
 
 }
 
-function displayLine(svgpath, points)
-{
+function getRandomColor() {
+    var letters = '0123456789ABCDEF';
+    var color = '#';
+    for (var i = 0; i < 6; i++) {
+        color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+
+}
+
+
+function displayLine(svgpath, points,color) {
     if (!Array.isArray(points) || points.length === 0) {
         console.error("Invalid points array");
         return;
@@ -118,15 +265,16 @@ function displayLine(svgpath, points)
     // Concaténer les coordonnées avec un espace entre chaque paire
     const coordinatesString = formattedPoints.join(" ");
     d3.select(svgpath.node()).append("polyline")
-        .attr("points",coordinatesString)
-        .attr("stroke-width",0.001)
-        .attr("fill","none")
-        .attr("stroke","blue")
+        .attr("points", coordinatesString)
+        .attr("stroke-width", 0.004)
+        .attr("fill", "none")
+        .attr("stroke", color)
 
 
 }
 
 var countOverlay = 0;
+
 /**
  *
  * @param osdViewer :OpenSeadragon.Viewer
@@ -137,18 +285,27 @@ var countOverlay = 0;
  * @param width :number
  * @param height :number
  * @param order :number
+ * @param idToDisplay :number
+ * @param typeContainer :string
  */
-function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y, width, height,order) {
+function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y,
+                        width, height,
+                        order, idToDisplay, typeContainer) {
     var elt = document.createElement("div");
-    elt.id = "runtime-overlay"+(countOverlay++);
+    elt.id = "runtime-overlay" + (countOverlay++);
     elt.classList.add("highlight");
     elt.classList.add(classType);
 
 
     var overlayInfo = document.createElement("div");
     overlayInfo.className = "overlay-info-hidden";
-    fullinfo = "Type: " + classType + "Order"+order+ "<br>" + "Content: " + contentOverlayInfo;
-    overlayInfo.textContent = fullinfo;
+    // fullinfo = "Type: " + classType + "Order"+order+ "<br>" + "Content: " + contentOverlayInfo;
+    // info to print with displayid and order and content and type
+    fullinfo = "IN"+ typeContainer+" " + idToDisplay+""
+    fullinfo += "<br>Order: " + order
+    fullinfo += "<br>Type: " + classType
+    fullinfo += "<br><br>Content: " + contentOverlayInfo
+    overlayInfo.innerHTML = fullinfo;
     elt.appendChild(overlayInfo);
 
     osdViewer.addHandler('add-overlay', () => {

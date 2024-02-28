@@ -1,24 +1,29 @@
 import base64
 import mimetypes
 import os
-from typing import List, Dict
+from typing import List, Dict, Tuple
 
 from flask import Flask, render_template, request, jsonify, send_file
 
+from Classes.AltoElements.GraphicalElement import GraphicalElement
+from Classes.AltoElements.TextBlocsLinesStrings import TextBlock
 from Classes.MetsElements.METS import METS
 from utils import convert_tiff_to_jpeg, find_in_directory
 
 app = Flask(__name__, template_folder='Templates')
 
+
 @app.route('/')
 def index():
     return render_template('index.html')
+
+
 def get_files(path):
     files = []
     try:
         for entry in os.listdir(path):
             # allow only image files and directories
-            if (not entry.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif','.xml'))
+            if (not entry.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif', '.xml'))
                     and not os.path.isdir(os.path.join(path, entry))):
                 continue
 
@@ -33,11 +38,13 @@ def get_files(path):
 
     return files
 
+
 @app.route('/get_files', methods=['POST'])
 def get_files_route():
     path = request.form['path']
     result = get_files(path)
     return jsonify(result)
+
 
 @app.route('/get_image', methods=['POST'])
 def get_image():
@@ -61,8 +68,9 @@ def get_image():
 
     return {'image': image_base64, 'mimetype': mimetype}
 
-
     # return send_file(image_path, mimetype=mimetype)
+
+
 def find_mets(path, filename):
     print("looking in", path)
 
@@ -72,11 +80,10 @@ def find_mets(path, filename):
     # Si non trouvé, remonte d'un niveau dans la hiérarchie des fichiers
     if not mets_path:
         parent_path = os.path.dirname(path)
-        print("looking in",parent_path)
+        print("looking in", parent_path)
         mets_path = find_in_directory(parent_path, filename, "mets", ["xml"])
 
     return mets_path
-
 
 
 @app.route('/find_mets', methods=['POST'])
@@ -90,7 +97,10 @@ def find_mets_route():
     else:
         return jsonify({'error': 'METS file not found'})
 
-cache_mets_path_mets:Dict[str,METS] = {}
+
+cache_mets_path_mets: Dict[str, METS] = {}
+
+
 @app.route('/parse_mets', methods=['POST'])
 def parse_mets_route():
     mets_path = request.form.get('mets_path')
@@ -106,17 +116,30 @@ def parse_mets_route():
     return jsonify({'mets_label': mets.label,
                     'nb_alto': len(mets.filesALTO)})
 
-cache_mets_id_mets:Dict[str,METS] = {}
+
+cache_mets_id_mets: Dict[str, METS] = {}
+
+
 @app.route('/METSALTO_get_info', methods=['POST'])
 def METSALTO_get_info():
     label = request.form.get('label')
     imageName = request.form.get('imageName')
     mets = cache_mets_id_mets[label]
-    print("imageName",imageName, mets.filesImages)
-    text_blocks_info, pageWidth, pageHeight = mets.getArticlesAndTileSectionOfImage(imageName)
+    print("imageName", imageName, mets.filesImages)
+    titleSectionlist:  List[List[TextBlock | GraphicalElement]]
+    articlesHEAD_BODY:List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]]
+    pageWidth: int
+    pageHeight: int
+    titleSectionlist, articlesHEAD_BODY, pageWidth, pageHeight = mets.getHighLevelArticlesAndTitleSectionOfImage(
+        imageName)
 
+    # browse to used to_dict() method on TextBlock and GraphicalElement
+    # to convert them to a dictionary
+    titleSectionlist = [[elem.to_dict() for elem in lst] for lst in titleSectionlist]
+    articlesHEAD_BODY = [([elem.to_dict() for elem in lst[0]], [elem.to_dict() for elem in lst[1]]) for lst in articlesHEAD_BODY]
 
-    return jsonify({'text_blocks': text_blocks_info,
+    return jsonify({'titleSectionlist': titleSectionlist,
+                    'articlesHEAD_BODY': articlesHEAD_BODY,
                     "image_size": {'width': pageWidth, 'height': pageHeight}
                     })
 

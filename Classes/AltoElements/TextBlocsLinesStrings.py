@@ -1,7 +1,8 @@
 import xml.etree.ElementTree as ET
 
-class TextBlock:
+class TextBlock():
     def __init__(self, text_block_element:ET.Element, type:str):
+
         self.type = type
         self.id = text_block_element.get("ID")
         self.hpos = text_block_element.get("HPOS")
@@ -12,11 +13,27 @@ class TextBlock:
         self.text_lines = []
         self.content = ""
         self.order = None
-
         for text_line_element in text_block_element.findall(".//TextLine"):
             text_line = TextLine(text_line_element)
             self.text_lines.append(text_line)
             self.content += text_line.content + "\n"
+
+
+    def to_dict(self):
+        return {
+            "type": self.type,
+            "id": self.id,
+            "hpos": self.hpos,
+            "vpos": self.vpos,
+            "width": self.width,
+            "height": self.height,
+            "style_refs": self.style_refs,
+            "content": self.content,
+            "order": self.order,
+        }
+
+    def __json__(self):
+        return self.to_dict()
 
     def setOrder(self, order):
         self.order = order

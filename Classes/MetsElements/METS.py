@@ -188,22 +188,30 @@ class METS:
 
         articles = self.articles
 
+        titleHEADSECTIONlist: List[List[TextBlock | GraphicalElement]] = []
         articlesHEAD_BODY: List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]] = []
-        titleHEADINGlist: List[List[TextBlock | GraphicalElement]] = []
 
-        for article in articles:
-            bodyBlocs: List[TextBlock | GraphicalElement] = article.imageALTOid_blocks.get(imageName, [])
-            headingBlocs: List[TextBlock | GraphicalElement] = article.imageALTOid_headingblocks.get(imageName, [])
-            articlesHEAD_BODY.append((headingBlocs, bodyBlocs))
+
 
         if imageName in self.titleSection.imageid_blocks:
             titleHEADING: List[TextBlock | GraphicalElement] = self.titleSection.imageid_blocks[imageName]
-            titleHEADINGlist.append(titleHEADING)
+            titleHEADSECTIONlist.append(titleHEADING)
+
+        for article in articles:
+            titleHEADING = []
+            if imageName in article.imageALTOid_headingblocks:
+                titleHEADING: List[TextBlock | GraphicalElement] = article.imageALTOid_headingblocks[imageName]
+                titleHEADSECTIONlist.append(titleHEADING)
+            body = []
+            if imageName in article.imageALTOid_blocks:
+                body: List[TextBlock | GraphicalElement] = article.imageALTOid_blocks[imageName]
+            if len(titleHEADING) > 0 or len(body) > 0:
+                articlesHEAD_BODY.append((titleHEADING, body))
 
         altoFILE = self._getALTOInfoOf(imageName)
         page: Page = altoFILE.pages[0]
 
-        return titleHEADINGlist, articlesHEAD_BODY, page.width, page.height
+        return titleHEADSECTIONlist, articlesHEAD_BODY, page.width, page.height
 
     def parseLogicalStructMap(self, logicalStructMap, filesALTO: List[METSFile]):
         ns = {'mets': 'http://www.loc.gov/METS/'}

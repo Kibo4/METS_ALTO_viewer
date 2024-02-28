@@ -16,3 +16,17 @@ class GraphicalElement():
 
     def setOrder(self, order):
         self.order = order
+
+    def to_dict(self):
+        return {
+            "type": self.type,
+            "id": self.id,
+            "hpos": self.hpos,
+            "vpos": self.vpos,
+            "width": self.width,
+            "height": self.height,
+            "order": self.order,
+        }
+
+    def __json__(self):
+        return self.to_dict()
