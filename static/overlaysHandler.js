@@ -76,8 +76,7 @@ function METSALTO_get_info_callback(data, osdViewer) {
     disOrHid = function () {
         if ($('#displayOrder').prop('checked')) {
             $("svg").css("visibility", "visible")
-        }
-        else {
+        } else {
             $("svg").css("visibility", "hidden")
         }
     }
@@ -96,49 +95,49 @@ function METSALTO_get_info_callback(data, osdViewer) {
 
     headingCount = 0
     titleSectionlist.forEach(function (textBlocks) {
-            listPoints = [] // list of points
-            orders = []
-            idToDisplay = headingCount++
-            textBlocks.forEach(function (textBlock) {
-                var tbX = textBlock.hpos / imageSize.width;
-                var tbY = textBlock.vpos * ratio / imageSize.height;
-                var tbWidth = textBlock.width / imageSize.width;
-                var tbHeight = textBlock.height * ratio / imageSize.height;
-                order = textBlock.order
-                displayOverlay(osdViewer, textBlock.content,
-                    textBlock.type, tbX, tbY, tbWidth, tbHeight,
-                    textBlock.order, idToDisplay, "TITLE_SECTION");
+        listPoints = [] // list of points
+        orders = []
+        idToDisplay = headingCount++
+        textBlocks.forEach(function (textBlock) {
+            var tbX = textBlock.hpos / imageSize.width;
+            var tbY = textBlock.vpos * ratio / imageSize.height;
+            var tbWidth = textBlock.width / imageSize.width;
+            var tbHeight = textBlock.height * ratio / imageSize.height;
+            order = textBlock.order
+            displayOverlay(osdViewer, textBlock.content,
+                textBlock.type, tbX, tbY, tbWidth, tbHeight,
+                textBlock.order, idToDisplay, "TITLE_SECTION");
 
-                pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
-                console.log("pointMiddle", pointMiddle, "order", order, "textBlock", textBlock)
-                if (order){
-                    listPoints.push(pointMiddle)
-                    orders.push(order)
-                }
-
-                // Boucle sur les lignes de texte à l'intérieur du bloc de texte
-                // textBlock.text_lines.forEach(function (textLine) {
-                //     var tlX = textLine.hpos / imageSize.width;
-                //     var tlY = textLine.vpos / imageSize.height;
-                //     var tlWidth = textLine.width / imageSize.width;
-                //     var tlHeight = textLine.height / imageSize.height;
-                //
-                //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
-                // });
-            });
-            // move the order of coordinates to the right order (in orders)
-            listPointsInRightOrder = []
-            //example orders = [1,3,2]
-            //iterate from 1 to len(orders)+1
-        console.log("SECTIONLIST bad order", orders, "pointsBadOrder", listPoints)
-
-            for (i = 1; i < orders.length + 1; i++) {
-                index = orders.indexOf(i+"")
-                listPointsInRightOrder.push(listPoints[index])
+            pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
+            console.log("pointMiddle", pointMiddle, "order", order, "textBlock", textBlock)
+            if (order) {
+                listPoints.push(pointMiddle)
+                orders.push(parseInt(order))
             }
+
+            // Boucle sur les lignes de texte à l'intérieur du bloc de texte
+            // textBlock.text_lines.forEach(function (textLine) {
+            //     var tlX = textLine.hpos / imageSize.width;
+            //     var tlY = textLine.vpos / imageSize.height;
+            //     var tlWidth = textLine.width / imageSize.width;
+            //     var tlHeight = textLine.height / imageSize.height;
+            //
+            //     displayOverlay(osdViewer, textLine.content, 'overlay-TextLine', tlX, tlY, tlWidth, tlHeight);
+            // });
+        });
+        // move the order of coordinates to the right order (in orders)
+        listPointsInRightOrder = []
+        minVal = Math.min(...orders)
+        //example orders = [1,3,2]
+        //iterate from 1 to len(orders)+1
+        if (minVal > 1)
+            listPointsInRightOrder.push([0, 0])
+        for (i = 0; i < orders.length; i++) {
+            index = orders.indexOf(i + minVal)
+            listPointsInRightOrder.push(listPoints[index])
+        }
         if (listPointsInRightOrder.length > 0)
             listpointsTITLESECTION.push(listPointsInRightOrder)
-        console.log("SECTIONLIST bad order", orders, "pointsBadOrder", listPointsInRightOrder)
     });
 
     listPointsArticles = [] // list of list of points
@@ -162,23 +161,25 @@ function METSALTO_get_info_callback(data, osdViewer) {
                 textBlock.order, idToDisplay, "ARTICLE (HEAD)");
 
             pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
-            console.log("pointMiddle", pointMiddle, "order", order, "textBlock", textBlock)
-            if (order){
+            if (order) {
                 pointsBadOrder.push(pointMiddle)
-                ordersHEAD.push(order)
+                ordersHEAD.push(parseInt(order))
             }
         });
         // move the order of coordinates to the right order (in orders)
         listPointsInRightOrder = []
+        minVal = Math.min(...ordersHEAD)
         //example orders = [1,3,2]
         //iterate from 1 to len(orders)+1
         // console.log("bad order", ordersBODY, "pointsBadOrder", pointsBadOrder)
-        for (i = 1; i < ordersHEAD.length + 1; i++) {
-            index = ordersHEAD.indexOf(i+"")
+        if (minVal > 1)
+            listPointsInRightOrder.push([0, 0])
+        for (i = 0; i < ordersHEAD.length; i++) {
+            index = ordersHEAD.indexOf(i + minVal)
             listPointsInRightOrder.push(pointsBadOrder[index])
         }
         if (listPointsInRightOrder.length > 0)
-           listPointsArticles.push(listPointsInRightOrder)
+            listPointsArticles.push(listPointsInRightOrder)
 
         // BODY
         idToDisplay = articleCount
@@ -195,9 +196,10 @@ function METSALTO_get_info_callback(data, osdViewer) {
                 textBlock.order, idToDisplay, "ARTICLE (BODY)");
 
             pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
-            if (order){
+            if (order) {
                 pointsBadOrder.push(pointMiddle)
-                ordersBODY.push(order)
+                // convert to int  order and push it
+                ordersBODY.push(parseInt(order))
             }
 
         });
@@ -205,33 +207,36 @@ function METSALTO_get_info_callback(data, osdViewer) {
 
         // move the order of coordinates to the right order (in orders)
         listPointsInRightOrder = []
+        //min value of ordersBODY
+        minVal = Math.min(...ordersBODY)
         //example orders = [1,3,2]
         //iterate from 1 to len(orders)+1
-        for (i = 1; i < ordersBODY.length + 1; i++) {
-            index = ordersBODY.indexOf(i+"")
+        if (minVal > 1)
+            listPointsInRightOrder.push([0, 0])
+        for (i = 0; i < ordersBODY.length; i++) {
+            index = ordersBODY.indexOf(i + minVal)
             if (index !== -1)
                 listPointsInRightOrder.push(pointsBadOrder[index])
-            else
-            {
-                console.warn("index not found for order ", i,"pointsBadOrder", pointsBadOrder, "ordersBODY", ordersBODY)
+            else {
+                console.warn("index not found for order ", i, "pointsBadOrder", pointsBadOrder, "ordersBODY", ordersBODY)
             }
         }
         if (listPointsInRightOrder.length > 0)
-        listPointsArticles.push(listPointsInRightOrder)
-
+            listPointsArticles.push(listPointsInRightOrder)
 
 
         articleCount++
 
     });
 
+    circles = d3.select(svgPath.node()).selectAll("circle")
     // display the lines with random color
     listpointsTITLESECTION.forEach(function (points) {
-        displayLine(svgPath, points, getRandomColor())
+        displayLine(svgPath, circles,points, getRandomColor())
     });
     listPointsArticles.forEach(function (points) {
 
-        displayLine(svgPath, points, getRandomColor())
+        displayLine(svgPath,circles, points, getRandomColor())
     });
 
 }
@@ -247,7 +252,7 @@ function getRandomColor() {
 }
 
 
-function displayLine(svgpath, points,color) {
+function displayLine(svgpath,circles, points, color) {
     if (!Array.isArray(points) || points.length === 0) {
         console.error("Invalid points array");
         return;
@@ -264,11 +269,34 @@ function displayLine(svgpath, points,color) {
 
     // Concaténer les coordonnées avec un espace entre chaque paire
     const coordinatesString = formattedPoints.join(" ");
-    d3.select(svgpath.node()).append("polyline")
+    // Sélectionnez le chemin SVG
+    var svgPath = d3.select(svgpath.node());
+
+    // Créez la polyline
+    svgPath.append("polyline")
         .attr("points", coordinatesString)
-        .attr("stroke-width", 0.004)
+        .attr("stroke-width", 0.007)
         .attr("fill", "none")
-        .attr("stroke", color)
+        .attr("stroke", color);
+
+// Convertissez les coordonnées en tableau d'objets {x, y}
+    var coordinates = coordinatesString.split(" ").map(function (coord) {
+        var xy = coord.split(",");
+        return {x: parseFloat(xy[0]), y: parseFloat(xy[1])};
+    });
+    circles = circles.data(circles.data().concat(coordinates), d => d);
+
+// Ajoutez un cercle pour chaque point de la polyline
+    circles.enter().append("circle")
+        .attr("cx", function (d) {
+            return d.x;
+        })
+        .attr("cy", function (d) {
+            return d.y;
+        })
+        .attr("r", 0.006) // Ajustez le rayon selon vos besoins
+        .attr("fill", color)
+        .merge(circles); // Couleur du cercle
 
 
 }
@@ -301,7 +329,7 @@ function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y,
     overlayInfo.className = "overlay-info-hidden";
     // fullinfo = "Type: " + classType + "Order"+order+ "<br>" + "Content: " + contentOverlayInfo;
     // info to print with displayid and order and content and type
-    fullinfo = "IN"+ typeContainer+" " + idToDisplay+""
+    fullinfo = "IN" + typeContainer + " " + idToDisplay + ""
     fullinfo += "<br>Order: " + order
     fullinfo += "<br>Type: " + classType
     fullinfo += "<br><br>Content: " + contentOverlayInfo
