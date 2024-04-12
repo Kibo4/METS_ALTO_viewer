@@ -28,7 +28,7 @@ class METS:
         root = data.getroot()
         ns = {'mets': 'http://www.loc.gov/METS/'}
 
-        self.label = root.get("LABEL", None)
+        self.label = root.get("LABEL", "No-label")
         if self.label is None:
             print("Label not found")
 
@@ -50,14 +50,16 @@ class METS:
         viewingElem: ET.Element = None
         textElem: ET.Element = None
         for fileGrp in fileGrps:
-            if fileGrp.get("ID") == "ViewingFiles":
+            if (fileGrp.get("ID") in ["ViewingFiles", "IMGGRP"]) :
                 viewingElem = fileGrp
-            if fileGrp.get("ID") == "TextGroup":
+            if (fileGrp.get("ID") in ["TextGroup", "ALTOGRP", "GRP.1"]) or (fileGrp.get("USE") in ["ocr"]):
                 textElem = fileGrp
-        filesImg = viewingElem.findall("mets:file", namespaces=ns)
+
         filesImages = []
-        for f in filesImg:
-            filesImages.append(METSFile(f))
+        if viewingElem is not None:
+            filesImg = viewingElem.findall("mets:file", namespaces=ns)
+            for f in filesImg:
+                filesImages.append(METSFile(f))
 
         structMap: List[ET.Element] = root.findall(".//mets:structMap", namespaces=ns)
         self.physicalStructMap: ET.Element = None
@@ -68,7 +70,7 @@ class METS:
             elif structMapElem.attrib.get("TYPE").lower() == "LOGICAL".lower():
                 self.logicalStructMap = structMapElem
 
-        filesALTOM = textElem.find("mets:fileGrp", namespaces=ns).findall("mets:file", namespaces=ns)
+        filesALTOM = textElem.findall(".//mets:file", namespaces=ns)
         filesALTO: List[METSFile] = []
         for f in filesALTOM:
             filesALTO.append(METSFile(f))
@@ -85,7 +87,11 @@ class METS:
     def _getALTOInfoOf(self, imageName):
         if self.ALTOs is None:
             self.parseALTOs()
-        return self.ALTOs[imageName]
+        try :
+            e = self.ALTOs[imageName]
+        except KeyError:
+            e = self.ALTOs[imageName.replace("T","0")]
+        return e
 
     def parseALTOs(self):
         """
@@ -102,6 +108,8 @@ class METS:
             ALTOs[alto.fileNameFile] = alto
             ALTOs[alto.fileNameWithoutExtension] = alto
             ALTOs[fALTO.ID] = alto
+            ALTOs[alto.fileNameFile.replace("T","0")] = alto
+            ALTOs[alto.fileName.replace("T","0")] = alto
         return ALTOs
 
     def getInfoALTOOfImage(self, imageName):
@@ -187,6 +195,7 @@ class METS:
             List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]], int, int]:
 
         articles = self.articles
+        print("self.titleSection.imageid_blocks", self.titleSection.imageid_blocks)
 
         titleHEADSECTIONlist: List[List[TextBlock | GraphicalElement]] = []
         articlesHEAD_BODY: List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]] = []
@@ -218,6 +227,12 @@ class METS:
         titleSection = logicalStructMap.find(".//mets:div[@TYPE='TITLE_SECTION']", namespaces=ns)
         if titleSection is None:
             titleSection = logicalStructMap.find(".//mets:div[@TYPE='title_section']", namespaces=ns)
+        if titleSection is None:
+            titleSection = logicalStructMap.find(".//mets:div[@TYPE='TITLESECTION']", namespaces=ns)
+
+        if titleSection is None: # log warning
+            print("No title section found")
+
         self.Content = logicalStructMap.find(".//mets:div[@TYPE='CONTENT']", namespaces=ns)
         if self.Content is None:
             self.Content = logicalStructMap.find(".//mets:div[@TYPE='content']", namespaces=ns)
@@ -225,10 +240,22 @@ class METS:
         self.articles = []
 
         for elem in self.Content.findall("mets:div", namespaces=ns):
-            if not elem.attrib.get('TYPE').lower() in ['section', 'article']:
-                print("not article or ad", elem.attrib.get('TYPE').lower())
-            article = ArticleOrAd(elem, self.ALTOs, elem.attrib.get('TYPE').lower())
-            self.articles.append(article)
+            if elem.attrib.get('TYPE').lower() in ['section']:
+                #HEADING
+                heading = elem.find("mets:div[@TYPE='HEADING']", namespaces=ns)
+                if heading is not None:
+                    #wrap heading inside a div
+                    wrapper = ET.Element("div")
+                    wrapper.append(heading)
+                    artAsHead = ArticleOrAd(wrapper, self.ALTOs, "SECTION")
+                    self.articles.append(artAsHead)
+
+                for subelem in elem.findall("mets:div[@TYPE='ARTICLE']", namespaces=ns):
+                    article = ArticleOrAd(subelem, self.ALTOs, subelem.attrib.get('TYPE').lower())
+                    self.articles.append(article)
+            else:
+                article = ArticleOrAd(elem, self.ALTOs, elem.attrib.get('TYPE').lower())
+                self.articles.append(article)
 
         self.titleSection = TitleSection(titleSection, self.ALTOs)
 

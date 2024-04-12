@@ -14,7 +14,7 @@ class TitleSection():
         ns = {'mets': 'http://www.loc.gov/METS/'}
         for elem in self.titleSectionET.findall("mets:div", namespaces=ns):
             type = elem.attrib.get('TYPE').lower()
-            if not type in ['TEXTBLOCK'.lower(), "HEADLINE".lower(), "ILLUSTRATION".lower()]:
+            if not type in ['TEXTBLOCK'.lower(), "HEADLINE".lower(), "ILLUSTRATION".lower(), "PUBLISHING_STMT".lower(),"MOTTO".lower()]:
                 raise Exception(
                     "not TEXTBLOCK or HEADLINE or ILLUSTRATION in title section" + "but : " + elem.attrib.get(
                         'TYPE').lower())

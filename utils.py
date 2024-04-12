@@ -11,6 +11,13 @@ def convert_tiff_to_jpeg(tiff_path):
         img.convert('RGB').save(jpeg_data, format='JPEG')
         return jpeg_data.getvalue()
 
+def convert_jp2_to_jpeg(jp2_path):
+    # Ouvrez le fichier JP2
+    with Image.open(jp2_path) as img:
+        # Convertissez l'image en JPEG
+        jpeg_data = BytesIO()
+        img.convert('RGB').save(jpeg_data, format='JPEG')
+        return jpeg_data.getvalue()
 
 def find_in_directory(directory: str, filename: str, keyword: str, extensions: List[str]):
     """
@@ -26,4 +33,8 @@ def find_in_directory(directory: str, filename: str, keyword: str, extensions: L
             if any(file.lower().endswith(ext) for ext in extensions):
                 if keyword.lower() in file.lower():
                     return os.path.join(root, file)
+
+    # if there is a folder named "toc" in the current directory, we will look for the mets file in it (call find_in_directory again)
+    if "toc" in os.listdir(directory):
+        return find_in_directory(os.path.join(directory, "toc"), filename, "", extensions)
     return None

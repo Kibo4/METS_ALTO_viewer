@@ -11,6 +11,7 @@ class GraphicalElement():
         self.vpos = graphical_element_element.get("VPOS")
         self.width = graphical_element_element.get("WIDTH")
         self.height = graphical_element_element.get("HEIGHT")
+        self.tag_refs = graphical_element_element.get("TAGREFS")
         self.order = None
         self.type = "illustration"
 

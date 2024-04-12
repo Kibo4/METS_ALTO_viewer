@@ -10,6 +10,7 @@ class TextBlock():
         self.width = text_block_element.get("WIDTH")
         self.height = text_block_element.get("HEIGHT")
         self.style_refs = text_block_element.get("STYLEREFS")
+        self.tag_refs = text_block_element.get("TAGREFS")
         self.text_lines = []
         self.content = ""
         self.order = None

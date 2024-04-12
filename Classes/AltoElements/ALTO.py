@@ -18,7 +18,12 @@ class ALTO:
     def parse(self):
         tree = ET.parse(self.pathData)
         root = tree.getroot()
-
+        print("Parsing ALTO file: " + self.pathData)
+        print("Root tag: " + root.tag)
+        ns = {"alto":"http://www.loc.gov/standards/alto/ns-v3#"}
+        for elem in root.iter(): # beacuase BnL have namesapce (and not BnF), remove it
+            if '}' in elem.tag:
+                elem.tag = elem.tag.split('}', 1)[1]
         # Récupérer le fileName dans la description
         description_element = root.find(".//Description")
         fileName_element = description_element.find(".//fileName")
@@ -74,22 +79,28 @@ class Page:
             composedBlockID = None
             elemntsToAD:List[TextBlock|GraphicalElement] = []
             if text_block_element.tag.lower() == "ComposedBlock".lower():
-                type = text_block_element.get("TYPE").lower()
+
+                composedBlockID = text_block_element.get("ID")
+                if "PAG" in composedBlockID:
+                    type = "text"
+                else:
+                    type = text_block_element.get("TYPE").lower()
                 componentsOfComposed = text_block_element.findall("*")
                 if len(componentsOfComposed) == 0:
                     print("WARNING, ComposedBlock with no components")
                     elemntsToAD.append(TextBlock(text_block_element,type))
                 for bloc in componentsOfComposed:
-                    if bloc.tag.lower() not in ["TextBlock".lower(), "GraphicalElement".lower()]:
+                    if bloc.tag.lower() not in ["TextBlock".lower(), "GraphicalElement".lower(),"illustration".lower()]:
                         raise ALTOParsingException("Error, found a non TextBlock or "
                                                    "GraphicalElement in a ComposedBlock but : "+bloc.tag)
 
-                    if bloc.tag.lower() == "GraphicalElement".lower():
+                    if bloc.tag.lower() == "GraphicalElement".lower() or bloc.tag.lower() == "illustration".lower():
                         elemntsToAD.append(GraphicalElement(bloc))
                     else:
                         elemntsToAD.append(TextBlock(bloc,type))
 
-                composedBlockID = text_block_element.get("ID")
+            elif text_block_element.tag.lower() == "GraphicalElement".lower() or text_block_element.tag.lower() == "illustration".lower():
+                elemntsToAD.append(GraphicalElement(text_block_element))
             elif text_block_element.tag.lower() == "textblock":
                 elemntsToAD.append(TextBlock(text_block_element,type))
             else:

@@ -8,7 +8,7 @@ from flask import Flask, render_template, request, jsonify, send_file
 from Classes.AltoElements.GraphicalElement import GraphicalElement
 from Classes.AltoElements.TextBlocsLinesStrings import TextBlock
 from Classes.MetsElements.METS import METS
-from utils import convert_tiff_to_jpeg, find_in_directory
+from utils import convert_tiff_to_jpeg, find_in_directory, convert_jp2_to_jpeg
 
 app = Flask(__name__, template_folder='Templates')
 
@@ -23,7 +23,7 @@ def get_files(path):
     try:
         for entry in os.listdir(path):
             # allow only image files and directories
-            if (not entry.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif', '.xml'))
+            if (not entry.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif', '.xml','jp2'))
                     and not os.path.isdir(os.path.join(path, entry))):
                 continue
 
@@ -56,6 +56,10 @@ def get_image():
     if image_path.lower().endswith('.tif') or image_path.lower().endswith('.tiff'):
         # Convertissez le fichier TIFF en JPEG
         image_data = convert_tiff_to_jpeg(image_path)
+        mimetype = 'image/jpeg'
+    elif image_path.lower().endswith('.jp2'):
+        # Convertissez le fichier JP2 en JPEG
+        image_data = convert_jp2_to_jpeg(image_path)
         mimetype = 'image/jpeg'
     else:
         # Lisez les données binaires de l'image
@@ -132,6 +136,13 @@ def METSALTO_get_info():
     pageHeight: int
     titleSectionlist, articlesHEAD_BODY, pageWidth, pageHeight = mets.getHighLevelArticlesAndTitleSectionOfImage(
         imageName)
+    if len(titleSectionlist) == 0:
+        print("Warning, no title section found, error file name ", imageName," ? Trying replacing the T by 'X'")
+        imageName = imageName.replace("T","X")
+        titleSectionlist, articlesHEAD_BODY, pageWidth, pageHeight = mets.getHighLevelArticlesAndTitleSectionOfImage(
+            imageName)
+        if len(titleSectionlist)==0:
+            print("NOT Found title section with T replaced")
 
     # browse to used to_dict() method on TextBlock and GraphicalElement
     # to convert them to a dictionary
