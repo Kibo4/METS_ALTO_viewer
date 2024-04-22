@@ -146,6 +146,7 @@ function METSALTO_get_info_callback(data, osdViewer) {
     articlesHEAD_BODY.forEach(function (article) {
         head = article[0]
         body = article[1]
+        inSection = article[2]
 
         idToDisplay = articleCount
         ordersHEAD = []
@@ -156,9 +157,10 @@ function METSALTO_get_info_callback(data, osdViewer) {
             var tbWidth = textBlock.width / imageSize.width;
             var tbHeight = textBlock.height * ratio / imageSize.height;
             order = textBlock.order
+            typeContainer = "ARTICLE (HEAD) section '" + (inSection)+ "' "
             displayOverlay(osdViewer, textBlock.content,
                 textBlock.type, tbX, tbY, tbWidth, tbHeight,
-                textBlock.order, idToDisplay, "ARTICLE (HEAD)");
+                textBlock.order, idToDisplay, typeContainer);
 
             pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
             if (order) {
@@ -191,9 +193,10 @@ function METSALTO_get_info_callback(data, osdViewer) {
             var tbWidth = textBlock.width / imageSize.width;
             var tbHeight = textBlock.height * ratio / imageSize.height;
             order = textBlock.order
+            typeContainer = "ARTICLE (BODY)  section '" + (inSection)+ "' "
             displayOverlay(osdViewer, textBlock.content,
                 textBlock.type, tbX, tbY, tbWidth, tbHeight,
-                textBlock.order, idToDisplay, "ARTICLE (BODY)");
+                textBlock.order, idToDisplay, typeContainer);
 
             pointMiddle = [tbX + tbWidth / 2, tbY + tbHeight / 2]
             if (order) {
@@ -232,11 +235,11 @@ function METSALTO_get_info_callback(data, osdViewer) {
     circles = d3.select(svgPath.node()).selectAll("circle")
     // display the lines with random color
     listpointsTITLESECTION.forEach(function (points) {
-        displayLine(svgPath, circles,points, getRandomColor())
+        displayLine(svgPath, circles, points, getRandomColor())
     });
     listPointsArticles.forEach(function (points) {
 
-        displayLine(svgPath,circles, points, getRandomColor())
+        displayLine(svgPath, circles, points, getRandomColor())
     });
 
 }
@@ -252,19 +255,28 @@ function getRandomColor() {
 }
 
 
-function displayLine(svgpath,circles, points, color) {
+function displayLine(svgpath, circles, points, color) {
     if (!Array.isArray(points) || points.length === 0) {
         console.error("Invalid points array");
         return;
     }
 
     // Formater chaque paire de coordonnées avec deux chiffres après la virgule
-    const formattedPoints = points.map(point => {
-        if (point.length !== 2 || isNaN(point[0]) || isNaN(point[1])) {
+    const formattedPoints = points.filter(point =>  // Filtrer les points invalides (undefined)
+        Array.isArray(point) &&
+        point.length === 2 && !isNaN(point[0]) && !isNaN(point[1]))
+        .map(point => {
+        try {
+            if (point.length !== 2 || isNaN(point[0]) || isNaN(point[1])) {
+                console.error("Invalid coordinates:", point);
+                return "1,1";
+            }
+        } catch (e) {
             console.error("Invalid coordinates:", point);
-            return "";
+            return "1,1";
         }
         return `${point[0].toFixed(2)},${point[1].toFixed(2)}`;
+
     });
 
     // Concaténer les coordonnées avec un espace entre chaque paire
@@ -329,7 +341,7 @@ function displayOverlay(osdViewer, contentOverlayInfo, classType, x, y,
     overlayInfo.className = "overlay-info-hidden";
     // fullinfo = "Type: " + classType + "Order"+order+ "<br>" + "Content: " + contentOverlayInfo;
     // info to print with displayid and order and content and type
-    fullinfo = "IN" + typeContainer + " " + idToDisplay + ""
+    fullinfo = "IN " + typeContainer + " " + idToDisplay + ""
     fullinfo += "<br>Order: " + order
     fullinfo += "<br>Type: " + classType
     fullinfo += "<br><br>Content: " + contentOverlayInfo

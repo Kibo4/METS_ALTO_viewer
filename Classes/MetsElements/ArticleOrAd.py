@@ -18,7 +18,9 @@ import xml.etree.ElementTree as ET
 
 class ArticleOrAd():
 
-    def __init__(self, articleXML: ET.Element, altos: Dict[str, ALTO], type:str):
+    def __init__(self, articleXML: ET.Element, altos: Dict[str, ALTO], type: str, inSection=None, dontModifyTitle=False):
+        self.dontModifyTitle = dontModifyTitle
+        self.inSection = inSection
         self.type = type
         ns = {'mets': 'http://www.loc.gov/METS/'}
         divs = articleXML.findall("mets:div",namespaces=ns)
@@ -61,6 +63,8 @@ class ArticleOrAd():
                 if type == "SUBTITLE".lower():
                     type = "subtitle-article"
 
+                if type=="title-article" and inSection is not None and not self.dontModifyTitle:
+                    type = "title-section"
                 for titlearea in titleareas:
                     fileId = titlearea.get("FILEID")
                     textblocID = titlearea.get("BEGIN")
@@ -113,7 +117,7 @@ class ArticleOrAd():
                         or  type.lower() == "CAPTION".lower()  or  type.lower() == "ADVERTISEMENT".lower() or
                         type.lower() == "INSIDEHEADING".lower() or type.lower() == "ILLUSTRATION".lower()
                         ),"Error, type"+str(type) # in bnf files, tables content are images
-
+                # warning : type can be changed as author-article just after
 
 
                 titleareas = paragraph.findall(".//mets:area", namespaces=ns)
@@ -150,4 +154,5 @@ class ArticleOrAd():
             "label": self.label,
             "titleBlocs": [tb.to_dict() for tb in self.titleBlocs],
             "textBlocks": [tb.to_dict() for tb in self.textBlocks],
+            "inSection": self.inSection
         }

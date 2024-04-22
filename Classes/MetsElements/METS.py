@@ -192,7 +192,7 @@ class METS:
 
     def getHighLevelArticlesAndTitleSectionOfImage(self, imageName) -> Tuple[
         List[List[TextBlock | GraphicalElement]],
-            List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]], int, int]:
+            List[Tuple[List[TextBlock | GraphicalElement], List[TextBlock | GraphicalElement]]],Tuple[int, int,bool]]:
 
         articles = self.articles
         print("self.titleSection.imageid_blocks", self.titleSection.imageid_blocks)
@@ -215,7 +215,7 @@ class METS:
             if imageName in article.imageALTOid_blocks:
                 body: List[TextBlock | GraphicalElement] = article.imageALTOid_blocks[imageName]
             if len(titleHEADING) > 0 or len(body) > 0:
-                articlesHEAD_BODY.append((titleHEADING, body))
+                articlesHEAD_BODY.append((titleHEADING, body, article.inSection))
 
         altoFILE = self._getALTOInfoOf(imageName)
         page: Page = altoFILE.pages[0]
@@ -247,11 +247,11 @@ class METS:
                     #wrap heading inside a div
                     wrapper = ET.Element("div")
                     wrapper.append(heading)
-                    artAsHead = ArticleOrAd(wrapper, self.ALTOs, "SECTION")
+                    artAsHead = ArticleOrAd(wrapper, self.ALTOs, "SECTION", inSection=elem.get("LABEL", "NO-LABEL"))
                     self.articles.append(artAsHead)
 
                 for subelem in elem.findall("mets:div[@TYPE='ARTICLE']", namespaces=ns):
-                    article = ArticleOrAd(subelem, self.ALTOs, subelem.attrib.get('TYPE').lower())
+                    article = ArticleOrAd(subelem, self.ALTOs, subelem.attrib.get('TYPE').lower(),inSection=elem.get("LABEL","NO-LABEL"),dontModifyTitle=True)
                     self.articles.append(article)
             else:
                 article = ArticleOrAd(elem, self.ALTOs, elem.attrib.get('TYPE').lower())

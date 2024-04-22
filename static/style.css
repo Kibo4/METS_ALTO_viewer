@@ -146,6 +146,11 @@ body {
     background-color: blue;
     border: 3px solid green;
 }
+.openseadragon-canvas .title-section {
+    opacity: 0.4;
+    background-color: darkblue;
+    border: 3px solid green;
+}
 
 .openseadragon-canvas .subtitle-article {
     opacity: 0.3;

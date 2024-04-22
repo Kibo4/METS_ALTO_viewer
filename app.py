@@ -147,7 +147,7 @@ def METSALTO_get_info():
     # browse to used to_dict() method on TextBlock and GraphicalElement
     # to convert them to a dictionary
     titleSectionlist = [[elem.to_dict() for elem in lst] for lst in titleSectionlist]
-    articlesHEAD_BODY = [([elem.to_dict() for elem in lst[0]], [elem.to_dict() for elem in lst[1]]) for lst in articlesHEAD_BODY]
+    articlesHEAD_BODY = [([elem.to_dict() for elem in lst[0]], [elem.to_dict() for elem in lst[1]],lst[2]) for lst in articlesHEAD_BODY]
 
     return jsonify({'titleSectionlist': titleSectionlist,
                     'articlesHEAD_BODY': articlesHEAD_BODY,
